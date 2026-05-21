@@ -1,0 +1,36 @@
+name: farmmade-backend
+on:
+  push:
+    branches: [development]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Use Node.js 16
+        uses: actions/setup-node@v4
+        with:
+          node-version: 16
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build project
+        run: npm run build
+
+      - name: Deploy to the development server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME}}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}   
+          port: 22
+          script: |
+            cd /var/www/farmmade-backend
+            sudo git pull origin development
+            sudo npm install
+            sudo npm run build
+            pm2 restart farmmade-backend --update-env || { echo 'Deployment failed' && exit 1; }
