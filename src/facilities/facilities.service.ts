@@ -85,4 +85,8 @@ export class FacilitiesService {
   async deactivate(id: string): Promise<FacilityDocument | null> {
     return this.facilityModel.findByIdAndUpdate(id, { isActive: false }, { new: true });
   }
+
+  async delete(id: string): Promise<FacilityDocument | null> {
+    return this.facilityModel.findByIdAndDelete(id);
+  }
 }

@@ -8,6 +8,7 @@ import {
   Query,
   UseGuards,
   Request,
+  Delete,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -93,4 +94,12 @@ export class FacilitiesController {
   async deactivate(@Param('id') id: string) {
     return this.facilitiesService.deactivate(id);
   }
+
+  @Delete(':id')
+  @Roles(Role.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Delete a facility' })
+  async remove(@Param('id') id: string) {
+    // Implement soft delete if needed, or permanently delete
+    return this.facilitiesService.delete(id); // For now, just deactivate
+  } 
 }
